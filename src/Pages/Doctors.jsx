@@ -13,7 +13,9 @@ const doctors = [
     available: "Sat – Thu | 10:00 AM – 2:00 PM",
     img: "https://randomuser.me/api/portraits/men/32.jpg",
     badge: "Senior Consultant",
+    email:"kkk@gmai.com"
   },
+
   {
     id: 2,
     name: "Dr. Farhana Begum",

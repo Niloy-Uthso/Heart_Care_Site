@@ -10,18 +10,14 @@
 
 // export default Diagnosis;
 
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { useForm } from "react-hook-form";
+import useAxiosSecure from "../api/axiosInstance";
+import { authContext } from "../Components/AuthProvider";
 
 // ─── Field Definitions (derived from CSV columns) ────────────────────────────
 const fields = [
-  {
-    name: "HeartDisease",
-    label: "Do you have or have you been told you have heart disease?",
-    type: "radio",
-    options: ["Yes", "No"],
-    icon: "🫀",
-  },
+  
   {
     name: "BMI",
     label: "What is your BMI (Body Mass Index)?",
@@ -200,19 +196,39 @@ export default function Diagnosis() {
     watch,
     formState: { errors },
   } = useForm({ mode: "onTouched" });
-
+   const axiosSecure =useAxiosSecure();
   const [page, setPage] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [submittedData, setSubmittedData] = useState(null);
-
+   const { user,  } = useContext(authContext);
   const startIdx = page * STEPS_PER_PAGE;
   const currentFields = fields.slice(startIdx, startIdx + STEPS_PER_PAGE);
   const currentFieldNames = currentFields.map((f) => f.name);
+// console.log(user)
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     // Data is ready to POST to your backend/DB
     // e.g. fetch('/api/health-records', { method: 'POST', body: JSON.stringify(data) })
     console.log("Form Data (ready for DB):", data);
+     const res = await axiosSecure.post("/api/ml/predict", data);
+
+      const diagnosisPayload = {
+      userInfo: {
+        name: user.displayName
+,   // 🔥 replace with real user
+        email:  user.email
+
+      },
+      inputData: data,
+      mlResult: res.data,
+      createdAt: new Date()
+    };
+
+    // 🔥 3. Send to backend (NEW API)
+    await axiosSecure.post("/api/patient/diagnosis", diagnosisPayload);
+
+
+    
     const report = buildReportSummary(data);
     localStorage.setItem('latestHeartReport', JSON.stringify(report));
     setSubmittedData(data);
@@ -501,7 +517,7 @@ function SuccessScreen({ data, onReset }) {
           Assessment Submitted!
         </h2>
         <p className="text-slate-500 text-sm mb-6">
-          Thank you for completing the heart health assessment. Your responses have been recorded and are ready to be saved to the database.
+          Thank you for completing the heart health assessment. Your responses have been recorded and you can view your result in My Report section.
         </p>
 
         {/* Preview of submitted data */}

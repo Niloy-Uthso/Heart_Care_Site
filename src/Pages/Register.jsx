@@ -1,139 +1,186 @@
-import React from 'react';
-import { useContext, useState } from "react";
+import React, { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FcGoogle } from "react-icons/fc";
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { authContext } from '../Components/AuthProvider';
 import Lottie from 'lottie-react';
-import registerLottie from '../assets/Lottie/register.json'
-import Swal from 'sweetalert2'
-const Register = () => {
-    const {createUser,manageProfile,singInWithGoogle}=useContext(authContext)
-    const [error,setError] = useState("")
-    const [showPassword, setShowPassword] = useState(false);
-    const navigate=useNavigate()
-    const handleRegister=(e)=>{
-        setError("")
-        e.preventDefault();
-        const name=e.target.name.value
-        const email=e.target.email.value
-        const password=e.target.password.value
-        const image=e.target.image.value
+import registerLottie from '../assets/Lottie/register.json';
+import Swal from 'sweetalert2';
+import axios from "axios";
+import useAxiosSecure from '../api/axiosInstance';
 
-      //  console.log(name,email,password,image);
-       if(password.length < 6){
-        setError("Password must contain at least 6 characters")
-        return
-    }
-    if(!/[a-z]/.test(password)){
-        setError("Password must contain at least one lowercase letter")
-        return;
-    }
-    if(!/[A-Z]/.test(password)){
-        setError("Password must contain at least one uppercase letter")
-        return;
-    }
-        createUser(email,password)
-        .then(result=>{
-            return manageProfile(name,image)
-        })
-        .then(()=>{
-            Swal.fire({
-              title: 'Success!',
-              text: 'Registration successful!!',
-              icon: 'success',
-              confirmButtonText: 'Ok'
-          });
-            navigate('/')
-        })
-        .catch(ero=>{
-            // console.log("Error:",ero.message);
-            if (ero.message.includes('auth/email-already-in-use')) {
-                setError('User already in use'); 
-            } else {
-                setError('An error occurred. Please try again latter'); 
+const Register = () => {
+    const { createUser, manageProfile, singInWithGoogle } = useContext(authContext);
+
+    const [error, setError] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+
+    const navigate = useNavigate();
+    const axiosSecure = useAxiosSecure();
+    // ✅ FIXED (proper async function)
+    const handleRegister = async (e) => {
+        e.preventDefault();
+        setError("");
+
+        const name = e.target.name.value;
+        const email = e.target.email.value;
+        const password = e.target.password.value;
+        const image = e.target.image.value;
+
+        // 🔒 Validation
+        if (password.length < 6) {
+            setError("Password must contain at least 6 characters");
+            return;
+        }
+        if (!/[a-z]/.test(password)) {
+            setError("Password must contain at least one lowercase letter");
+            return;
+        }
+        if (!/[A-Z]/.test(password)) {
+            setError("Password must contain at least one uppercase letter");
+            return;
+        }
+
+        try {
+            // ✅ Firebase create user
+            await createUser(email, password);
+
+            // ✅ Update profile
+            await manageProfile(name, image);
+
+            // 🔥 Send to backend (AXIOS)
+            const userData = {
+                name,
+                email,
+                image,
+                createdAt: new Date()
+            };
+
+            const res = await axiosSecure.post(
+                "/users/create",
+                userData
+            );
+
+            console.log("Backend response:", res.data);
+
+            if (!res.data.inserted) {
+                console.log("User already exists in DB");
             }
-        })
-        
-    }
-    const HandleWithGoogle = () => {
-        singInWithGoogle()
-            .then(result => {
-                Swal.fire({
-                  title: 'Success!',
-                  text: 'Registration successful!!',
-                  icon: 'success',
-                  confirmButtonText: 'Ok'
-              });
-                navigate('/')
-            })
-    }
+
+            // ✅ Success alert
+            Swal.fire({
+                title: 'Success!',
+                text: 'Registration successful!!',
+                icon: 'success',
+                confirmButtonText: 'Ok'
+            });
+
+            navigate('/');
+
+        } catch (ero) {
+            console.error("Error:", ero.message);
+
+            if (ero.message.includes('auth/email-already-in-use')) {
+                setError('User already exists');
+            } else {
+                setError('Something went wrong. Try again.');
+            }
+        }
+    };
+
+    const HandleWithGoogle = async () => {
+        try {
+            const result = await singInWithGoogle();
+
+            const user = result.user;
+
+            // 🔥 Save Google user to backend
+            await axiosSecure.post("/create/users", {
+                name: user.displayName,
+                email: user.email,
+                image: user.photoURL,
+                createdAt: new Date()
+            });
+
+            Swal.fire({
+                title: 'Success!',
+                text: 'Registration successful!!',
+                icon: 'success',
+                confirmButtonText: 'Ok'
+            });
+
+            navigate('/');
+
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
     return (
         <div className="min-h-screen bg-gradient-to-r from-purple-50 via-white to-rose-50 flex items-center justify-center p-4">
             <div className="w-full max-w-6xl bg-white/90 rounded-3xl shadow-2xl border border-rose-100 overflow-hidden grid md:grid-cols-2">
+
                 <div className="hidden md:block p-8 bg-rose-100">
                     <Lottie animationData={registerLottie} loop={true} />
                 </div>
 
                 <div className="p-8 md:p-12">
-                    <h1 className="text-[#1E2A47] text-4xl md:text-5xl font-extrabold mb-4">Create an Account</h1>
-                    <p className="text-[#334155] mb-8">Enter your details to get started with your free account.</p>
+                    <h1 className="text-[#1E2A47] text-4xl md:text-5xl font-extrabold mb-4">
+                        Create an Account
+                    </h1>
+
+                    <p className="text-[#334155] mb-8">
+                        Enter your details to get started with your free account.
+                    </p>
 
                     <form onSubmit={handleRegister} className="space-y-5">
-                        <div className="form-control">
-                            <label className="label">
-                                <span className="label-text font-semibold text-sm">Name</span>
-                            </label>
-                            <input type="text" name="name" placeholder="Full name" className="input input-bordered w-full bg-white text-[#1E2A47]" required />
-                        </div>
 
-                        <div className="form-control">
-                            <label className="label">
-                                <span className="label-text font-semibold text-sm">Email</span>
-                            </label>
-                            <input type="email" name="email" placeholder="you@example.com" className="input input-bordered w-full bg-white text-[#1E2A47]" required />
-                        </div>
+                        <input type="text" name="name" placeholder="Full name"
+                            className="input input-bordered w-full" required />
 
-                        <div className="form-control">
-                            <label className="label">
-                                <span className="label-text font-semibold text-sm">Photo URL</span>
-                            </label>
-                            <input type="text" name="image" placeholder="https://..." className="input input-bordered w-full bg-white text-[#1E2A47]" required />
-                        </div>
+                        <input type="email" name="email" placeholder="you@example.com"
+                            className="input input-bordered w-full" required />
 
-                        <div className="form-control relative">
-                            <label className="label">
-                                <span className="label-text font-semibold text-sm">Password</span>
-                            </label>
-                            <input type={showPassword ? 'text' : 'password'} name="password" placeholder="********" className="input input-bordered w-full bg-white text-[#1E2A47] pr-10" required />
+                        <input type="text" name="image" placeholder="Photo URL"
+                            className="input input-bordered w-full" required />
+
+                        <div className="relative">
+                            <input
+                                type={showPassword ? 'text' : 'password'}
+                                name="password"
+                                placeholder="********"
+                                className="input input-bordered w-full pr-10"
+                                required
+                            />
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="btn btn-xs absolute right-2 top-8 bg-white text-[#1E2A47] hover:bg-[#1E2A47] hover:text-white">
+                                className="absolute right-2 top-2"
+                            >
                                 {showPassword ? <FaEye /> : <FaEyeSlash />}
                             </button>
                         </div>
 
-                        {error && <p className="text-red-500 text-sm">{error}</p>}
+                        {error && <p className="text-red-500">{error}</p>}
 
-                        <button className="btn w-full rounded-xl text-black border-none hover:text-white" style={{
-                    background: "linear-gradient(90deg, #0891b2, #0e7490)",
-                  }}>Register</button>
+                        <button className="btn w-full bg-cyan-600 text-white">
+                            Register
+                        </button>
 
-                        <p className="text-sm text-[#475569]">
-                            Already have an account? <Link to='/login' className="text-[#1E2A47] font-semibold hover:underline">Login here</Link>
+                        <p>
+                            Already have an account?
+                            <Link to="/login" className="text-blue-600 ml-1">
+                                Login
+                            </Link>
                         </p>
                     </form>
 
-                    <div className="mt-6 border-t pt-6">
-                        <div className="flex items-center justify-center gap-2 text-sm text-[#475569] mb-3">or sign in with</div>
-                        <div className="flex justify-center gap-3">
-                            <FcGoogle className="h-8 w-8" />
-                            <button onClick={HandleWithGoogle} className="btn btn-sm rounded-full border hover:bg-[#1E2A47] hover:text-white" style={{
-                    background: "linear-gradient(90deg, #0891b2, #0e7490)",
-                  }}>Google Sign In</button>
-                        </div>
+                    <div className="mt-6">
+                        <button onClick={HandleWithGoogle} className="btn w-full">
+                            <FcGoogle className="mr-2" /> Google Sign In
+                        </button>
                     </div>
+
                 </div>
             </div>
         </div>

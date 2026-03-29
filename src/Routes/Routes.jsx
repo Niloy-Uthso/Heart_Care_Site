@@ -13,6 +13,7 @@ import DoctorVisit from "../Pages/DoctorVisit";
 import AdminDashboard from "../Pages/AdminDashboard";
 import PrivateRoute from "../Components/PrivateRoute";
 import ForgetPass from "../Pages/ForgetPass";
+import PatientRequests from "../Pages/PatientRequests";
 
 
 
@@ -42,6 +43,10 @@ const router=createBrowserRouter([
         {
         path: "doctors",
         element: <Doctors />
+        },
+        {
+            path:"patientreq",
+            element:<PatientRequests></PatientRequests>
         },
         {
         path: "diagnosis",

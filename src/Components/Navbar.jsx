@@ -1,33 +1,56 @@
-import React, { useContext, useState } from 'react';
-import { AiOutlineMenu } from 'react-icons/ai';
+import React, { useContext, useEffect, useState } from "react";
+import { AiOutlineMenu } from "react-icons/ai";
 import { Link, NavLink } from "react-router-dom";
-import { authContext } from './AuthProvider';
-import logo from '../assets/logo/NavLogo.gif';
-// import { useTheme } from '../Hooks/useTheme';
-
+import { authContext } from "./AuthProvider";
+import logo from "../assets/logo/NavLogo.gif";
+import axios from "axios";
+import useAxiosSecure from "../api/axiosInstance";
 
 const Navbar = () => {
   const { user, singOutUser } = useContext(authContext);
-  // const { changeTheme, mode } = useTheme();
-  // const [isOpen, setIsOpen] = useState(false);
-console.log(user?.photoURL)
-console.log(user?.displayName)
+  const [role, setRole] = useState(null);
+  const axiosSecure=useAxiosSecure()
+  // Fetch user role from backend
+  useEffect(() => {
+    if (user?.email) {
+      axiosSecure
+        .get(`/users/${user.email}`) // replace with your backend URL
+        .then((res) => {
+          if (res.data.success) setRole(res.data.user.role);
+        })
+        .catch((err) => console.log(err));
+    }
+  }, [user]);
+
   const handleSingOut = () => {
     singOutUser()
       .then(() => {})
-      .catch(error => {});
+      .catch((error) => {});
   };
 
   const links = (
-
-      <>
-  <li><NavLink to='/'>Home</NavLink></li>
-  <li><NavLink to='doctors'>Doctors List</NavLink></li>
-  <li><NavLink to='diagnosis'>Diagnosis</NavLink></li>
-  <li><NavLink to='report'>My Report</NavLink></li>
-  <li><NavLink to='about'>About</NavLink></li>
-</>
-
+    <>
+      <li>
+        <NavLink to="/">Home</NavLink>
+      </li>
+      <li>
+        <NavLink to="doctors">Doctors List</NavLink>
+      </li>
+      <li>
+        <NavLink to="diagnosis">Diagnosis</NavLink>
+      </li>
+      <li>
+        <NavLink to="report">My Report</NavLink>
+      </li>
+      <li>
+        <NavLink to="about">About</NavLink>
+      </li>
+      {role === "doctor" && (
+        <li>
+          <NavLink to="patientreq">Patient Requests</NavLink>
+        </li>
+      )}
+    </>
   );
 
   return (
@@ -45,50 +68,46 @@ console.log(user?.displayName)
           </ul>
         </div>
 
-        <div className='flex items-center gap-3'>
-          <img className='w-14 h-14 rounded-full border-2 border-white shadow-lg' src={logo} alt="Logo" />
+        <div className="flex items-center gap-3">
+          <img
+            className="w-14 h-14 rounded-full border-2 border-white shadow-lg"
+            src={logo}
+            alt="Logo"
+          />
           <div>
-            <h3 className="text-white text-lg font-bold tracking-tight">Heart Care</h3>
+            <h3 className="text-white text-lg font-bold tracking-tight">
+              Heart Care
+            </h3>
             <p className="text-blue-200 text-xs">Cardio Diagnosis & Appointment</p>
           </div>
         </div>
       </div>
 
       <div className="navbar-center hidden lg:flex">
-        <ul className="menu menu-horizontal px-1 text-white">
-          {links}
-        </ul>
+        <ul className="menu menu-horizontal px-1 text-white">{links}</ul>
       </div>
 
       <div className="navbar-end">
-
         {user ? (
           <div className="flex items-center gap-3">
-            {/* <img
-              src={user?.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.displayName || 'User')}&background=0891b2&color=fff&size=40`}
-              alt="User Avatar"
-              className="w-10 h-10 rounded-full border-2 border-[#1E2A47] hover:scale-105 transition-transform duration-200"
-              title={user.displayName || 'User'}
-            /> */}
             <img
-  src={
-    user?.photoURL ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(
-      user?.displayName || "User"
-    )}&background=0891b2&color=fff&size=40`
-  }
-  alt="User Avatar"
-  className="w-10 h-10 rounded-full object-cover border-2 border-white hover:scale-105 transition-transform duration-200"
-  title={user?.displayName || "User"}
-  referrerPolicy="no-referrer"
-/>
+              src={
+                user?.photoURL ||
+                `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                  user?.displayName || "User"
+                )}&background=0891b2&color=fff&size=40`
+              }
+              alt="User Avatar"
+              className="w-10 h-10 rounded-full object-cover border-2 border-white hover:scale-105 transition-transform duration-200"
+              title={user?.displayName || "User"}
+              referrerPolicy="no-referrer"
+            />
             <button
               onClick={handleSingOut}
               className="px-4 py-2 rounded-lg bg-white text-[#1E2A47] hover:bg-[#1E2A47] hover:text-white transition-colors duration-200 shadow-md"
             >
               Sign Out
             </button>
-          
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -105,7 +124,6 @@ console.log(user?.displayName)
           </div>
         )}
       </div>
-      
     </div>
   );
 };

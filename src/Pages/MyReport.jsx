@@ -1,6 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { doctors } from './Doctors';
+ 
+import useAxiosSecure from '../api/axiosInstance';
+import { authContext } from '../Components/AuthProvider';
 
 const dayShorts = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -62,20 +64,90 @@ const isDoctorAvailableNow = (doc, currentDay, currentMinutes) => {
   return currentMinutes >= start || currentMinutes <= end;
 };
 
+
 const MyReport = () => {
+  const axiosSecure = useAxiosSecure();
+     const { user,  } = useContext(authContext);
+  const [doctors, setDoctors] = useState([]);
+const [loadingId, setLoadingId] = useState(null);
+
+const handleRequest = async (doctorId) => {
+  try {
+    console.log(doctorId)
+    setLoadingId(doctorId);
+
+    await axiosSecure.patch("/users/request-doctor", {
+      doctorId,
+      email: user.email,
+    });
+
+    alert("Request sent!");
+  } catch (err) {
+    alert(err.response?.data?.message);
+  } finally {
+    setLoadingId(null);
+  }
+};
+const [diagnosisList, setDiagnosisList] = useState([])
   const navigate = useNavigate();
   const now = new Date();
   const currentDay = dayShorts[now.getDay()];
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-  const savedReport = JSON.parse(localStorage.getItem('latestHeartReport') || 'null');
-  const reportText = savedReport?.summary || 'No health report found yet. Please complete diagnosis first.';
-  const riskLevel = savedReport?.riskLevel || 'N/A';
+
+  const latestDiagnosis = diagnosisList[0];
+const reportText = latestDiagnosis
+  ? `Prediction: ${
+      latestDiagnosis.mlResult.prediction === 1
+        ? "High Risk"
+        : "Low Risk"
+    } (Probability: ${latestDiagnosis.mlResult.probability.toFixed(2)})`
+  : "No report found";
+
+const riskLevel =
+  latestDiagnosis?.mlResult.prediction === 1
+    ? "High Risk"
+    : "Low Risk";
+
+
 
   const availableDoctors = useMemo(
     () => doctors.filter((doc) => isDoctorAvailableNow(doc, currentDay, currentMinutes)),
-    [currentDay, currentMinutes]
+    [doctors,currentDay, currentMinutes]
   );
+useEffect(() => {
+  const fetchDoctors = async () => {
+    try {
+      const res = await axiosSecure.get("/users/doctors");
+      setDoctors(res.data.doctors);
+      console.log(doctors)
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  fetchDoctors();
+}, []);
+
+useEffect(() => {
+  if (!user?.email) return;
+
+  const fetchDiagnosis = async () => {
+    try {
+      const res = await axiosSecure.get(
+        `/api/patient/my-diagnosis?email=${user.email}`
+      );
+
+      setDiagnosisList(res.data.result);
+
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  fetchDiagnosis();
+}, [user]);
+
 
   return (
     <div className="min-h-screen bg-base-200 font-sans">
@@ -101,6 +173,44 @@ const MyReport = () => {
           >
             Your Heart Report is Ready!
           </h1>
+
+              
+              <div className="mt-8">
+  <h3 className="text-xl font-bold mb-3">All the Diagnoses result latest first</h3>
+
+
+
+  {diagnosisList.length === 0 ? (
+    <p className="text-sm text-gray-500">No previous records found</p>
+  ) : (
+    <div className="space-y-3">
+      {diagnosisList.map((item, index) => (
+        <div key={index} className="border p-3 rounded-lg bg-white shadow-sm">
+
+          <p className="text-sm font-semibold">
+            Risk: {item.mlResult.prediction === 1 ? "High Risk" : "Low Risk"}
+          </p>
+
+          <p className="text-xs text-gray-500">
+            Probability: {item.mlResult.probability.toFixed(2)}
+          </p>
+
+          <p className="text-xs text-gray-400">
+            {new Date(item.createdAt).toLocaleString()}
+          </p>
+          <p className="text-sm font-semibold">
+             Your given inputs were:
+          </p>
+           
+      {/* kaj korte hobe,ki ki input disilo oita dekhabo */}
+        </div>
+      ))}
+    </div>
+  )}
+</div>
+
+
+
           <p className="text-cyan-200 mt-2 text-sm max-w-md mx-auto">
             Based on your survey, we recommend contacting a specialist immediately. Below are the doctors available right now ({currentDay} {now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}).
           </p>
@@ -136,42 +246,40 @@ const MyReport = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {availableDoctors.map((doc) => (
-              <div key={doc.id} className="card bg-base-100 shadow-md rounded-xl overflow-hidden">
-                <div className="p-4">
-                  <div className="flex items-center gap-3 mb-3">
-                    <img
-                      src={doc.img}
-                      alt={doc.name}
-                      className="w-14 h-14 rounded-xl object-cover"
-                      onError={(e) => {
-                        e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(doc.name)}&background=0891b2&color=fff&size=80`;
-                      }}
-                    />
-                    <div>
-                      <h3 className="text-lg font-bold">{doc.name}</h3>
-                      <p className="text-xs text-base-content/60">{doc.specialty}</p>
-                    </div>
-                  </div>
-                  <p className="text-sm text-base-content/70 mb-2">{doc.chamber}</p>
-                  <p className="badge badge-info badge-sm mb-2">{doc.available}</p>
-                  <button
-                    className="btn btn-sm btn-block mt-3 " style={{
-                    background: "linear-gradient(90deg, #0891b2, #0e7490)",
-                  }}
-                    onClick={() => navigate('/appointment', {
-                      state: {
-                        doctorId: doc.id,
-                        conditionSummary: reportText,
-                        riskLevel,
-                      },
-                    })}
-                  >
-                    Book Appointment
-                  </button>
-                </div>
-              </div>
-            ))}
+          {availableDoctors.map((doc) => (
+  <div key={doc._id} className="card bg-base-100 shadow-md rounded-xl overflow-hidden">
+    <div className="p-4">
+
+      <div className="flex items-center gap-3 mb-3">
+        <img
+          src={doc.img}
+          alt={doc.name}
+          className="w-16 h-16 rounded-xl object-cover"
+        />
+        <div>
+          <h3 className="text-lg font-bold">{doc.name}</h3>
+          <p className="text-xs text-base-content/60">{doc.specialty}</p>
+        </div>
+      </div>
+
+      <p className="text-sm"><strong>Degree:</strong> {doc.degree}</p>
+      <p className="text-sm"><strong>Experience:</strong> {doc.experience} years</p>
+      <p className="text-sm"><strong>Chamber:</strong> {doc.chamber}</p>
+
+      <p className="badge badge-info badge-sm mt-2">{doc.available}</p>
+
+      <p className="mt-2 text-xs text-blue-600 font-semibold">{doc.badge}</p>
+
+      <button
+  disabled={loadingId === doc._id}
+  onClick={() => handleRequest(doc._id)}
+  className="btn btn-sm btn-block mt-4"
+>
+  {loadingId === doc._id ? "Sending..." : "Request Appointment"}
+</button>
+    </div>
+  </div>
+))}
           </div>
         )}
       </div>

@@ -1,7 +1,6 @@
 import { useContext, useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { authContext } from "../Components/AuthProvider";
-import { sendPasswordResetEmail, fetchSignInMethodsForEmail } from "firebase/auth";
+ import { sendPasswordResetEmail, fetchSignInMethodsForEmail } from "firebase/auth";
 import { auth } from "../Firebase/FirebaseInt";
 import Swal from "sweetalert2";
 import Lottie from 'lottie-react';

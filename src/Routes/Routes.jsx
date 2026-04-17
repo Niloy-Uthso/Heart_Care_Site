@@ -7,7 +7,7 @@ import Register from "../Pages/Register";
 import Login from "../Pages/Login";
 import Doctors from "../Pages/Doctors";
 import Diagnosis from "../Pages/Diagnosis";
-import MyAppointment from "../Pages/MyAppointment";
+// import MyAppointment from "../Pages/MyAppointment";
 import MyReport from "../Pages/MyReport";
 import DoctorVisit from "../Pages/DoctorVisit";
 import AdminDashboard from "../Pages/AdminDashboard";
@@ -56,10 +56,10 @@ const router=createBrowserRouter([
         path: "report",
         element: <PrivateRoute><MyReport /></PrivateRoute>
         },
-        {
-        path: "appointment",
-        element: <PrivateRoute><MyAppointment /></PrivateRoute>
-        },
+        // {
+        // path: "appointment",
+        // element: <PrivateRoute><MyAppointment /></PrivateRoute>
+        // },
         {
         path: "visit",
         element: <PrivateRoute><DoctorVisit /></PrivateRoute>

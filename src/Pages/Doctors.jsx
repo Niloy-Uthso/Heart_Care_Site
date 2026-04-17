@@ -1,204 +1,8 @@
-import React, { useState } from 'react';
-
-const doctors = [
-  {
-    id: 1,
-    name: "Dr. Md. Rafiqul Islam",
-    age: 52,
-    gender: "Male",
-    specialty: "Interventional Cardiologist",
-    degree: "MBBS, MD (Cardiology), FACC",
-    experience: 24,
-    chamber: "National Heart Foundation Hospital, Mirpur, Dhaka",
-    available: "Sat – Thu | 10:00 AM – 2:00 PM",
-    img: "https://randomuser.me/api/portraits/men/32.jpg",
-    badge: "Senior Consultant",
-    email:"kkk@gmai.com"
-  },
-
-  {
-    id: 2,
-    name: "Dr. Farhana Begum",
-    age: 45,
-    gender: "Female",
-    specialty: "Pediatric Cardiologist",
-    degree: "MBBS, DCH, MD (Cardiology)",
-    experience: 16,
-    chamber: "Dhaka Shishu Hospital, Sher-e-Bangla Nagar, Dhaka",
-    available: "Sun – Thu | 9:00 AM – 1:00 PM",
-    img: "https://randomuser.me/api/portraits/women/44.jpg",
-    badge: "Specialist",
-  },
-  {
-    id: 3,
-    name: "Dr. Aminul Haque",
-    age: 58,
-    gender: "Male",
-    specialty: "Cardiac Electrophysiologist",
-    degree: "MBBS, FCPS (Medicine), MD (Cardiology)",
-    experience: 30,
-    chamber: "Bangladesh Specialized Hospital, Shyamoli, Dhaka",
-    available: "Mon – Fri | 4:00 PM – 8:00 PM",
-    img: "https://randomuser.me/api/portraits/men/65.jpg",
-    badge: "Chief Consultant",
-  },
-  {
-    id: 4,
-    name: "Dr. Nasrin Sultana",
-    age: 41,
-    gender: "Female",
-    specialty: "Non-Invasive Cardiologist",
-    degree: "MBBS, MD (Cardiology), MRCP (UK)",
-    experience: 13,
-    chamber: "Square Hospital, Panthapath, Dhaka",
-    available: "Sat – Wed | 2:00 PM – 6:00 PM",
-    img: "https://randomuser.me/api/portraits/women/68.jpg",
-    badge: "Consultant",
-  },
-  {
-    id: 5,
-    name: "Dr. Shafiqur Rahman",
-    age: 49,
-    gender: "Male",
-    specialty: "Cardiothoracic Surgeon",
-    degree: "MBBS, FCPS (Surgery), MCh (Cardiothoracic)",
-    experience: 21,
-    chamber: "Evercare Hospital, Bashundhara, Dhaka",
-    available: "Sun – Thu | 6:00 PM – 9:00 PM",
-    img: "https://randomuser.me/api/portraits/men/41.jpg",
-    badge: "Senior Consultant",
-  },
-  {
-    id: 6,
-    name: "Dr. Sabrina Karim",
-    age: 38,
-    gender: "Female",
-    specialty: "Heart Failure Specialist",
-    degree: "MBBS, MD (Cardiology), FESC",
-    experience: 10,
-    chamber: "United Hospital, Gulshan, Dhaka",
-    available: "Mon – Sat | 11:00 AM – 3:00 PM",
-    img: "https://randomuser.me/api/portraits/women/26.jpg",
-    badge: "Consultant",
-  },
-  {
-    id: 7,
-    name: "Dr. Zahirul Islam",
-    age: 55,
-    gender: "Male",
-    specialty: "Coronary Artery Disease Specialist",
-    degree: "MBBS, FCPS, MD (Cardiology), PhD",
-    experience: 27,
-    chamber: "CMH Dhaka, Dhaka Cantonment",
-    available: "Sat – Thu | 8:00 AM – 12:00 PM",
-    img: "https://randomuser.me/api/portraits/men/77.jpg",
-    badge: "Professor",
-  },
-  {
-    id: 8,
-    name: "Dr. Tahmina Akter",
-    age: 43,
-    gender: "Female",
-    specialty: "Echocardiographer",
-    degree: "MBBS, MD (Cardiology), FASE",
-    experience: 15,
-    chamber: "Ibn Sina Hospital, Dhanmondi, Dhaka",
-    available: "Sun – Thu | 3:00 PM – 7:00 PM",
-    img: "https://randomuser.me/api/portraits/women/57.jpg",
-    badge: "Specialist",
-  },
-  {
-    id: 9,
-    name: "Dr. Kawsar Ahmed",
-    age: 47,
-    gender: "Male",
-    specialty: "Vascular Cardiologist",
-    degree: "MBBS, FCPS, FRCP (Edinburgh)",
-    experience: 19,
-    chamber: "Chittagong Medical College Hospital, Chittagong",
-    available: "Sat – Wed | 10:00 AM – 1:00 PM",
-    img: "https://randomuser.me/api/portraits/men/55.jpg",
-    badge: "Associate Professor",
-  },
-  {
-    id: 10,
-    name: "Dr. Shirin Akhter",
-    age: 50,
-    gender: "Female",
-    specialty: "Congenital Heart Disease Specialist",
-    degree: "MBBS, DCH, MD (Cardiology), FSCAI",
-    experience: 22,
-    chamber: "National Institute of Cardiovascular Diseases (NICVD), Dhaka",
-    available: "Mon – Fri | 9:00 AM – 12:00 PM",
-    img: "https://randomuser.me/api/portraits/women/33.jpg",
-    badge: "Senior Specialist",
-  },
-  {
-    id: 11,
-    name: "Dr. Nurul Amin",
-    age: 60,
-    gender: "Male",
-    specialty: "Cardiac Rehabilitation Specialist",
-    degree: "MBBS, MD (Medicine), DM (Cardiology)",
-    experience: 33,
-    chamber: "BIRDEM General Hospital, Shahbagh, Dhaka",
-    available: "Sat – Thu | 5:00 PM – 8:00 PM",
-    img: "https://randomuser.me/api/portraits/men/90.jpg",
-    badge: "Professor & Head",
-  },
-  {
-    id: 12,
-    name: "Dr. Laila Anjum",
-    age: 36,
-    gender: "Female",
-    specialty: "Preventive Cardiologist",
-    degree: "MBBS, MD (Cardiology), MPH",
-    experience: 8,
-    chamber: "Apollo Hospitals Dhaka, Bashundhara R/A",
-    available: "Sun – Thu | 1:00 PM – 5:00 PM",
-    img: "https://randomuser.me/api/portraits/women/18.jpg",
-    badge: "Consultant",
-  },
-  {
-    id: 13,
-    name: "Dr. Monirul Islam",
-    age: 44,
-    gender: "Male",
-    specialty: "Nuclear Cardiologist",
-    degree: "MBBS, MD (Nuclear Medicine), PhD (Cardiology)",
-    experience: 16,
-    chamber: "Rajshahi Medical College Hospital, Rajshahi",
-    available: "Sat – Wed | 9:00 AM – 1:00 PM",
-    img: "https://randomuser.me/api/portraits/men/23.jpg",
-    badge: "Specialist",
-  },
-  {
-    id: 14,
-    name: "Dr. Rokeya Sultana",
-    age: 48,
-    gender: "Female",
-    specialty: "Cardiac Imaging Specialist",
-    degree: "MBBS, FCPS (Radiology), MD (Cardiac Imaging)",
-    experience: 20,
-    chamber: "Sylhet MAG Osmani Medical College, Sylhet",
-    available: "Mon – Fri | 10:00 AM – 2:00 PM",
-    img: "https://randomuser.me/api/portraits/women/72.jpg",
-    badge: "Associate Professor",
-  },
-  {
-    id: 15,
-    name: "Dr. James Thompson",
-    age: 54,
-    gender: "Male",
-    specialty: "Structural Heart Disease Specialist",
-    degree: "MBBS, MD (Cardiology), FACC, FSCAI",
-    experience: 26,
-    chamber: "Labaid Specialized Hospital, Dhanmondi, Dhaka",
-    available: "Sun – Thu | 4:00 PM – 11:00 PM",
-    img: "https://randomuser.me/api/portraits/men/14.jpg",
-    badge: "Senior Consultant",
-  },
-];
+import React, { useState, useEffect, useContext } from 'react';
+import axios from 'axios';
+import { AuthContext } from '../context/AuthContext';
+import useAxiosSecure from '../api/axiosInstance';
+   
 
 const badgeColor = {
   "Professor & Head": "badge-error",
@@ -217,16 +21,110 @@ const Doctors = () => {
   const [search, setSearch] = useState("");
   const [gender, setGender] = useState("All");
   const [flipped, setFlipped] = useState(null);
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [bookingLoading, setBookingLoading] = useState(null);
+  const axiosSecure = useAxiosSecure();
+  // Get user from your auth context
+  const { user } = useContext(AuthContext); // Adjust based on your auth setup
 
+  // Create axios instance with base URL
+  
+
+  // Fetch doctors from backend
+  useEffect(() => {
+    fetchDoctors();
+  }, []);
+
+  const fetchDoctors = async () => {
+    try {
+      setLoading(true);
+      const res = await axiosSecure.get("/users/doctors");
+      console.log("Fetched doctors:", res.data);
+      
+      if (res.data.success) {
+        setDoctors(res.data.doctors);
+      } else {
+        setError("Failed to fetch doctors");
+      }
+    } catch (err) {
+      console.error("Error fetching doctors:", err);
+      setError(err.message || "Failed to fetch doctors");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle booking appointment
+  const handleBookAppointment = async (doctorId, e) => {
+    e.stopPropagation(); // Prevent card flip
+    
+    if (!user || !user.email) {
+      alert("Please login to book an appointment");
+      return;
+    }
+
+    try {
+      setBookingLoading(doctorId);
+      const response = await axiosSecure.patch("/users/request-doctor", {
+        doctorId: doctorId,
+        email: user.email,
+      });
+
+      if (response.data.success) {
+        alert("Appointment request sent successfully!");
+        // Optionally refresh doctors to update request status
+        await fetchDoctors();
+      } else {
+        alert(response.data.message || "Failed to book appointment");
+      }
+    } catch (err) {
+      console.error("Booking error:", err);
+      alert(err.response?.data?.message || "Failed to book appointment. Please try again.");
+    } finally {
+      setBookingLoading(null);
+    }
+  };
+
+  // Filter doctors based on search and gender
   const filtered = doctors.filter((d) => {
     const q = search.toLowerCase();
     const matchSearch =
-      d.name.toLowerCase().includes(q) ||
-      d.specialty.toLowerCase().includes(q) ||
-      d.chamber.toLowerCase().includes(q);
+      d.name?.toLowerCase().includes(q) ||
+      d.specialty?.toLowerCase().includes(q) ||
+      d.chamber?.toLowerCase().includes(q);
     const matchGender = gender === "All" || d.gender === gender;
     return matchSearch && matchGender;
   });
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-base-200 flex items-center justify-center">
+        <div className="text-center">
+          <span className="loading loading-spinner loading-lg text-cyan-600"></span>
+          <p className="mt-4 text-base-content/70">Loading doctors...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-base-200 flex items-center justify-center">
+        <div className="text-center">
+          <span className="text-6xl">⚠️</span>
+          <p className="text-base-content/70 text-xl mt-4">{error}</p>
+          <button 
+            onClick={fetchDoctors}
+            className="btn btn-primary mt-4"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-base-200 font-sans">
@@ -237,7 +135,6 @@ const Doctors = () => {
           background: "linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0e7490 100%)",
         }}
       >
-        {/* Decorative circles */}
         <div
           className="absolute -top-16 -left-16 w-72 h-72 rounded-full opacity-10"
           style={{ background: "radial-gradient(circle, #38bdf8, transparent)" }}
@@ -304,10 +201,13 @@ const Doctors = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {filtered.map((doc) => (
               <DoctorCard
-                key={doc.id}
+                key={doc._id}
                 doc={doc}
-                isFlipped={flipped === doc.id}
-                onFlip={() => setFlipped(flipped === doc.id ? null : doc.id)}
+                isFlipped={flipped === doc._id}
+                onFlip={() => setFlipped(flipped === doc._id ? null : doc._id)}
+                onBookAppointment={handleBookAppointment}
+                bookingLoading={bookingLoading}
+                user={user}
               />
             ))}
           </div>
@@ -317,11 +217,16 @@ const Doctors = () => {
   );
 };
 
-const DoctorCard = ({ doc, isFlipped, onFlip }) => {
+const DoctorCard = ({ doc, isFlipped, onFlip, onBookAppointment, bookingLoading, user }) => {
+  // Check if user has already requested this doctor
+  const hasRequested = doc.requests?.some(
+    (request) => request.patientEmail === user?.email
+  );
+
   return (
     <div
       className="cursor-pointer"
-      style={{ perspective: "1200px", height: "420px" }}
+      style={{ perspective: "1200px", height: "460px" }}
       onClick={onFlip}
     >
       <div
@@ -339,7 +244,6 @@ const DoctorCard = ({ doc, isFlipped, onFlip }) => {
           className="absolute inset-0 rounded-2xl shadow-xl overflow-hidden bg-base-100"
           style={{ backfaceVisibility: "hidden" }}
         >
-          {/* Top accent bar */}
           <div
             className="h-1.5 w-full"
             style={{
@@ -348,7 +252,6 @@ const DoctorCard = ({ doc, isFlipped, onFlip }) => {
           />
 
           <div className="p-6 flex flex-col h-full">
-            {/* Avatar + badge */}
             <div className="flex items-start gap-4 mb-4">
               <div className="relative">
                 <div
@@ -356,7 +259,7 @@ const DoctorCard = ({ doc, isFlipped, onFlip }) => {
                   style={{ ringColor: "#0891b2" }}
                 >
                   <img
-                    src={doc.img}
+                    src={doc.img || `https://ui-avatars.com/api/?name=${encodeURIComponent(doc.name)}&background=0891b2&color=fff&size=80`}
                     alt={doc.name}
                     className="w-full h-full object-cover"
                     onError={(e) => {
@@ -390,26 +293,22 @@ const DoctorCard = ({ doc, isFlipped, onFlip }) => {
               </div>
             </div>
 
-            {/* Degree */}
             <div className="bg-base-200 rounded-xl px-3 py-2 mb-3">
               <p className="text-xs text-base-content/50 uppercase tracking-widest mb-0.5">Qualification</p>
               <p className="text-sm font-medium text-base-content/80">{doc.degree}</p>
             </div>
 
-            {/* Info pills */}
             <div className="flex flex-wrap gap-2 mb-3">
               <InfoPill icon="🎂" label={`${doc.age} yrs`} />
               <InfoPill icon="⭐" label={`${doc.experience} yrs exp`} />
               <InfoPill icon={doc.gender === "Female" ? "♀️" : "♂️"} label={doc.gender} />
             </div>
 
-            {/* Chamber */}
             <div className="flex items-start gap-2 mb-3">
               <span className="text-base mt-0.5">📍</span>
               <p className="text-xs text-base-content/60 leading-snug">{doc.chamber}</p>
             </div>
 
-            {/* Availability */}
             <div className="flex items-center gap-2 mt-auto">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -418,7 +317,6 @@ const DoctorCard = ({ doc, isFlipped, onFlip }) => {
               <p className="text-xs text-emerald-600 font-semibold">{doc.available}</p>
             </div>
 
-            {/* Flip hint */}
             <p className="text-center text-[10px] text-base-content/30 mt-3 tracking-wider uppercase">
               Tap to book →
             </p>
@@ -437,7 +335,7 @@ const DoctorCard = ({ doc, isFlipped, onFlip }) => {
           <div className="p-6 flex flex-col h-full text-white">
             <div className="flex items-center gap-3 mb-5">
               <img
-                src={doc.img}
+                src={doc.img || `https://ui-avatars.com/api/?name=${encodeURIComponent(doc.name)}&background=0891b2&color=fff&size=56`}
                 alt={doc.name}
                 className="w-14 h-14 rounded-xl object-cover ring-2 ring-cyan-400/50"
                 onError={(e) => {
@@ -450,23 +348,42 @@ const DoctorCard = ({ doc, isFlipped, onFlip }) => {
               </div>
             </div>
 
-            <div className="space-y-3 flex-1">
+            <div className="space-y-3 flex-1 overflow-y-auto max-h-[220px]">
               <BackRow icon="🩺" label="Specialty" value={doc.specialty} />
               <BackRow icon="🎓" label="Degree" value={doc.degree} />
               <BackRow icon="📅" label="Experience" value={`${doc.experience} Years`} />
               <BackRow icon="📍" label="Chamber" value={doc.chamber} />
               <BackRow icon="🕐" label="Online Hours" value={doc.available} />
+              {doc.email && <BackRow icon="📧" label="Email" value={doc.email} />}
             </div>
 
             <button
-              className="btn btn-sm mt-5 w-full text-white font-bold rounded-xl border-none"
+              className="btn btn-sm mt-4 w-full text-white font-bold rounded-xl border-none disabled:opacity-50"
               style={{
-                background: "linear-gradient(90deg, #0891b2, #e11d48)",
+                background: hasRequested 
+                  ? "linear-gradient(90deg, #6b7280, #9ca3af)"
+                  : "linear-gradient(90deg, #0891b2, #e11d48)",
               }}
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => onBookAppointment(doc._id, e)}
+              disabled={!user || hasRequested || bookingLoading === doc._id}
             >
-              🗓️ Book Appointment
+              {bookingLoading === doc._id ? (
+                <>
+                  <span className="loading loading-spinner loading-xs"></span>
+                  Booking...
+                </>
+              ) : hasRequested ? (
+                "✓ Request Sent"
+              ) : (
+                "🗓️ Book Appointment"
+              )}
             </button>
+
+            {!user && (
+              <p className="text-center text-[10px] text-yellow-300/70 mt-2">
+                Please login to book appointment
+              </p>
+            )}
 
             <p className="text-center text-[10px] text-white/30 mt-2 uppercase tracking-wider">
               Tap to go back
@@ -494,5 +411,4 @@ const BackRow = ({ icon, label, value }) => (
   </div>
 );
 
-export { doctors };
 export default Doctors;

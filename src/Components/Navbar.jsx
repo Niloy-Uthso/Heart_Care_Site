@@ -1,53 +1,63 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, } from "react";
 import { AiOutlineMenu } from "react-icons/ai";
 import { Link, NavLink } from "react-router-dom";
-import { authContext } from "./AuthProvider";
+ 
 import logo from "../assets/logo/NavLogo.gif";
-import axios from "axios";
-import useAxiosSecure from "../api/axiosInstance";
+import { AuthContext } from "../context/AuthContext";
+ 
+ 
 
 const Navbar = () => {
-  const { user, singOutUser } = useContext(authContext);
-  const [role, setRole] = useState(null);
-  const axiosSecure=useAxiosSecure()
+  const { user, singOutUser,role, loading, roleLoading } = useContext(AuthContext);
+   
+  
+   
+  if (loading || roleLoading) {
+  return <div className="text-white p-4">Loading...</div>;
+}
   // Fetch user role from backend
-  useEffect(() => {
-    if (user?.email) {
-      axiosSecure
-        .get(`/users/${user.email}`) // replace with your backend URL
-        .then((res) => {
-          if (res.data.success) setRole(res.data.user.role);
-        })
-        .catch((err) => console.log(err));
-    }
-  }, [user]);
+  
 
   const handleSingOut = () => {
     singOutUser()
       .then(() => {})
       .catch((error) => {});
   };
-
+    
   const links = (
     <>
       <li>
         <NavLink to="/">Home</NavLink>
       </li>
-      <li>
+      {
+        role !== "doctor" &&  <li>
         <NavLink to="doctors">Doctors List</NavLink>
       </li>
-      <li>
+      }
+     
+     {
+      role === "user" &&  <li>
         <NavLink to="diagnosis">Diagnosis</NavLink>
       </li>
-      <li>
+     }
+
+     {
+      role === "user" && <li>
         <NavLink to="report">My Report</NavLink>
       </li>
+     }
+      
       <li>
         <NavLink to="about">About</NavLink>
       </li>
       {role === "doctor" && (
         <li>
           <NavLink to="patientreq">Patient Requests</NavLink>
+        </li>
+      )}
+       {role === "admin" && (
+        <li>
+          <NavLink to="/admin">Admin DashBoard</NavLink>
         </li>
       )}
     </>
@@ -129,3 +139,5 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
+ 

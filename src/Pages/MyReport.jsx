@@ -2,7 +2,8 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
  
 import useAxiosSecure from '../api/axiosInstance';
-import { authContext } from '../Components/AuthProvider';
+import { AuthContext } from '../context/AuthContext';
+ 
 
 const dayShorts = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -21,7 +22,7 @@ const parseTime = (timeString) => {
 };
 
 const isDoctorAvailableNow = (doc, currentDay, currentMinutes) => {
-  const available = doc.available || '';
+  const available = doc?.available || '';
   const [daysPart, timePart] = available.split('|').map((s) => s.trim());
   if (!daysPart || !timePart) return false;
 
@@ -66,8 +67,9 @@ const isDoctorAvailableNow = (doc, currentDay, currentMinutes) => {
 
 
 const MyReport = () => {
+
   const axiosSecure = useAxiosSecure();
-     const { user,  } = useContext(authContext);
+     const { user,  } = useContext(AuthContext);
   const [doctors, setDoctors] = useState([]);
 const [loadingId, setLoadingId] = useState(null);
 
@@ -95,7 +97,7 @@ const [diagnosisList, setDiagnosisList] = useState([])
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
 
-  const latestDiagnosis = diagnosisList[0];
+  const latestDiagnosis = diagnosisList?.[0];
 const reportText = latestDiagnosis
   ? `Prediction: ${
       latestDiagnosis.mlResult.prediction === 1
@@ -111,10 +113,16 @@ const riskLevel =
 
 
 
-  const availableDoctors = useMemo(
-    () => doctors.filter((doc) => isDoctorAvailableNow(doc, currentDay, currentMinutes)),
-    [doctors,currentDay, currentMinutes]
-  );
+  // const availableDoctors = useMemo(
+    
+  //   () => doctors.filter((doc) => isDoctorAvailableNow(doc, currentDay, currentMinutes)),
+  //   [doctors,currentDay, currentMinutes]
+  // );
+  const availableDoctors = useMemo(() => {
+  if (!doctors?.length) return [];
+  return doctors.filter((doc) => isDoctorAvailableNow(doc, currentDay, currentMinutes));
+}, [doctors, currentDay, currentMinutes]);
+
 useEffect(() => {
   const fetchDoctors = async () => {
     try {
@@ -147,7 +155,7 @@ useEffect(() => {
 
   fetchDiagnosis();
 }, [user]);
-
+  console.log(diagnosisList)
 
   return (
     <div className="min-h-screen bg-base-200 font-sans">
@@ -180,11 +188,11 @@ useEffect(() => {
 
 
 
-  {diagnosisList.length === 0 ? (
+  {diagnosisList?.length === 0 ? (
     <p className="text-sm text-gray-500">No previous records found</p>
   ) : (
     <div className="space-y-3">
-      {diagnosisList.map((item, index) => (
+      {diagnosisList?.map((item, index) => (
         <div key={index} className="border p-3 rounded-lg bg-white shadow-sm">
 
           <p className="text-sm font-semibold">
@@ -201,7 +209,13 @@ useEffect(() => {
           <p className="text-sm font-semibold">
              Your given inputs were:
           </p>
-           
+           <div className="mt-2 text-xs text-gray-700 grid grid-cols-2 gap-2">
+  {Object.entries(item.inputData).map(([key, value]) => (
+    <p key={key}>
+      <span className="font-medium">{key}:</span> {String(value)}
+    </p>
+  ))}
+</div>
       {/* kaj korte hobe,ki ki input disilo oita dekhabo */}
         </div>
       ))}

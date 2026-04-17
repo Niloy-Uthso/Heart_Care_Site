@@ -1,15 +1,15 @@
 import React, { useContext, useEffect, useState } from "react";
-import { authContext } from "../Components/AuthProvider";
-import { FaUsers, FaChartBar, FaCog, FaSignOutAlt, FaUserMd, FaUserPlus } from "react-icons/fa";
+ import { FaUsers, FaChartBar, FaCog, FaSignOutAlt, FaUserMd, FaUserPlus, FaTimes } from "react-icons/fa";
 import axios from "axios";
 import useAxiosSecure from "../api/axiosInstance";
+import { AuthContext } from "../context/AuthContext";
 
 const AdminDashboard = () => {
-  const { user, singOutUser } = useContext(authContext);
+  const { user, singOutUser } = useContext(AuthContext);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [users, setUsers] = useState([]);
   const [showDoctorForm, setShowDoctorForm] = useState(false);
-  const axiosSecure=useAxiosSecure()
+  const axiosSecure = useAxiosSecure();
   const [doctorData, setDoctorData] = useState({
     name: "",
     age: "",
@@ -32,13 +32,17 @@ const AdminDashboard = () => {
 
   // Fetch users from backend
   useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = () => {
     axiosSecure
-      .get("/api/admin/users") // your backend endpoint
+      .get("/api/admin/users")
       .then((res) => {
         if (res.data.success) setUsers(res.data.users);
       })
       .catch((err) => console.log(err));
-  }, []);
+  };
 
   const handleLogout = () => singOutUser();
 
@@ -52,7 +56,7 @@ const AdminDashboard = () => {
       .post("/api/admin/doctor", doctorData)
       .then((res) => {
         if (res.data.success) {
-          setUsers((prev) => [...prev, res.data.user]);
+          fetchUsers(); // Refresh the users list
           setShowDoctorForm(false);
           setDoctorData({
             name: "",
@@ -86,7 +90,10 @@ const AdminDashboard = () => {
           {sidebarItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => {
+                setActiveTab(item.id);
+                setShowDoctorForm(false); // Close form when changing tabs
+              }}
               className={`w-full flex items-center px-6 py-3 text-left hover:bg-blue-700 transition-colors ${
                 activeTab === item.id ? "bg-blue-700 border-r-4 border-white" : ""
               }`}
@@ -97,7 +104,10 @@ const AdminDashboard = () => {
           ))}
           {/* Create Doctor Button */}
           <button
-            onClick={() => setShowDoctorForm(!showDoctorForm)}
+            onClick={() => {
+              setShowDoctorForm(true);
+              // Keep current tab active, just show the form
+            }}
             className="w-full flex items-center px-6 py-3 text-left mt-2 hover:bg-blue-700 transition-colors"
           >
             <FaUserPlus className="mr-3" /> Create Doctor
@@ -122,36 +132,6 @@ const AdminDashboard = () => {
             {activeTab === "users" && "User Management"}
             {activeTab === "settings" && "System Settings"}
           </h2>
-
-          {showDoctorForm && (
-            <form
-              onSubmit={handleDoctorFormSubmit}
-              className="bg-white p-6 rounded-lg shadow-md mb-6"
-            >
-              <h3 className="text-xl font-semibold mb-4">Add Doctor</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.keys(doctorData).map((field) => (
-                  <div key={field}>
-                    <label className="block text-gray-700 mb-1">{field}</label>
-                    <input
-                      type={field === "email" ? "email" : "text"}
-                      name={field}
-                      value={doctorData[field]}
-                      onChange={handleDoctorFormChange}
-                      className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring focus:ring-blue-300"
-                      required
-                    />
-                  </div>
-                ))}
-              </div>
-              <button
-                type="submit"
-                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Create Doctor
-              </button>
-            </form>
-          )}
 
           {activeTab === "dashboard" && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -243,6 +223,60 @@ const AdminDashboard = () => {
           )}
         </div>
       </div>
+
+      {/* Modal for Create Doctor Form */}
+      {showDoctorForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white border-b px-6 py-4 flex justify-between items-center">
+              <h3 className="text-xl font-semibold text-gray-800">Add New Doctor</h3>
+              <button
+                onClick={() => setShowDoctorForm(false)}
+                className="text-gray-500 hover:text-gray-700 transition-colors"
+              >
+                <FaTimes className="text-xl" />
+              </button>
+            </div>
+            
+            <form onSubmit={handleDoctorFormSubmit} className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Object.keys(doctorData).map((field) => (
+                  <div key={field}>
+                    <label className="block text-gray-700 mb-1 capitalize">
+                      {field.replace(/([A-Z])/g, ' $1').trim()}
+                    </label>
+                    <input
+                      type={field === "email" ? "email" : "text"}
+                      name={field}
+                      value={doctorData[field]}
+                      onChange={handleDoctorFormChange}
+                      className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      required
+                      placeholder={`Enter ${field.replace(/([A-Z])/g, ' $1').trim()}`}
+                    />
+                  </div>
+                ))}
+              </div>
+              
+              <div className="mt-6 flex justify-end space-x-3">
+                <button
+                  type="button"
+                  onClick={() => setShowDoctorForm(false)}
+                  className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Create Doctor
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

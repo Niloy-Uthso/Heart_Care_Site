@@ -2,15 +2,16 @@ import React, { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FcGoogle } from "react-icons/fc";
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import { authContext } from '../Components/AuthProvider';
+ 
 import Lottie from 'lottie-react';
 import registerLottie from '../assets/Lottie/register.json';
 import Swal from 'sweetalert2';
 import axios from "axios";
 import useAxiosSecure from '../api/axiosInstance';
+import { AuthContext } from '../context/AuthContext';
 
 const Register = () => {
-    const { createUser, manageProfile, singInWithGoogle } = useContext(authContext);
+    const { createUser, manageProfile, singInWithGoogle ,setRole} = useContext(AuthContext);
 
     const [error, setError] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -74,7 +75,7 @@ const Register = () => {
                 icon: 'success',
                 confirmButtonText: 'Ok'
             });
-
+              setRole("user");
             navigate('/');
 
         } catch (ero) {
@@ -95,7 +96,7 @@ const Register = () => {
             const user = result.user;
 
             // 🔥 Save Google user to backend
-            await axiosSecure.post("/create/users", {
+            await axiosSecure.post("/users/create", {
                 name: user.displayName,
                 email: user.email,
                 image: user.photoURL,
@@ -108,7 +109,7 @@ const Register = () => {
                 icon: 'success',
                 confirmButtonText: 'Ok'
             });
-
+                setRole("user");
             navigate('/');
 
         } catch (error) {

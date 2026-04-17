@@ -1,14 +1,16 @@
 import React from 'react';
 import { useContext, useRef, useState } from "react";
-import { authContext } from "../Components/AuthProvider";
+ 
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { FcGoogle } from "react-icons/fc";
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import Lottie from 'lottie-react';
 import loginLottie from '../assets/Lottie/login.json'
 import Swal from 'sweetalert2'
+import useAxiosSecure from '../api/axiosInstance';
+import { AuthContext } from '../context/AuthContext';
 const Login = () => {
-    const { singInUser, singInWithGoogle } = useContext(authContext)
+    const { singInUser, singInWithGoogle,setRole } = useContext(AuthContext)
     const navigate = useNavigate()
     const location = useLocation()
     const [error, setError] = useState("")
@@ -16,7 +18,7 @@ const Login = () => {
     const [loginError, setLoginError] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const emailRef = useRef();
-
+    const axiosSecure=useAxiosSecure()
     const handleLogin = (e) => {
 
         e.preventDefault()
@@ -44,18 +46,89 @@ const Login = () => {
             })
 
     }
-    const HandleWithGoogle = () => {
-        singInWithGoogle()
-            .then(result => {
-                Swal.fire({
-                    title: 'Success!',
-                    text: 'Login successful!!',
-                    icon: 'success',
-                    confirmButtonText: 'Ok'
-                });
-                navigate(location.state?.from || '/')
-            })
-    }
+    // const HandleWithGoogle = () => {
+    //     singInWithGoogle()
+    //         .then(result => {
+    //             Swal.fire({
+    //                 title: 'Success!',
+    //                 text: 'Login successful!!',
+    //                 icon: 'success',
+    //                 confirmButtonText: 'Ok'
+    //             });
+    //             navigate(location.state?.from || '/')
+    //         })
+    // }
+//     const HandleWithGoogle = async () => {
+//   try {
+//     const result = await singInWithGoogle();
+//     const user = result.user;
+
+//     // 🔥 Prepare payload
+//     const userPayload = {
+//       name: user.displayName,
+//       email: user.email,
+//       image: user.photoURL,
+//       createdAt: new Date()
+//     };
+
+//     // 🔥 Save user to backend (with duplicate check handled in backend)
+//     const res = await axiosSecure.post("/create/users", userPayload);
+
+//     // Optional: you can check response
+//     if (res.data?.inserted) {
+//       console.log("New user created");
+//     } else {
+//       console.log("User already exists");
+//     }
+
+//     // ✅ Success alert
+//     Swal.fire({
+//       title: "Success!",
+//       text: "Login successful!",
+//       icon: "success",
+//       confirmButtonText: "Ok"
+//     });
+
+//     navigate(location.state?.from || "/");
+
+//   } catch (error) {
+//     console.error(error);
+
+//     Swal.fire({
+//       title: "Error!",
+//       text: "Login failed",
+//       icon: "error",
+//       confirmButtonText: "Ok"
+//     });
+//   }
+// };
+ const HandleWithGoogle = async () => {
+        try {
+            const result = await singInWithGoogle();
+
+            const user = result.user;
+
+            // 🔥 Save Google user to backend
+            await axiosSecure.post("/users/create", {
+                name: user.displayName,
+                email: user.email,
+                image: user.photoURL,
+                createdAt: new Date()
+            });
+
+            Swal.fire({
+                title: 'Success!',
+                text: 'Registration successful!!',
+                icon: 'success',
+                confirmButtonText: 'Ok'
+            });
+   setRole("user");
+            navigate('/');
+
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
     return (
         <div className="min-h-screen bg-gradient-to-r from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">

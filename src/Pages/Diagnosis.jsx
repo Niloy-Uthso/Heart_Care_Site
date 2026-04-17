@@ -13,7 +13,8 @@
 import React, { useContext, useState } from "react";
 import { useForm } from "react-hook-form";
 import useAxiosSecure from "../api/axiosInstance";
-import { authContext } from "../Components/AuthProvider";
+import { AuthContext } from "../context/AuthContext";
+ 
 
 // ─── Field Definitions (derived from CSV columns) ────────────────────────────
 const fields = [
@@ -200,7 +201,7 @@ export default function Diagnosis() {
   const [page, setPage] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [submittedData, setSubmittedData] = useState(null);
-   const { user,  } = useContext(authContext);
+   const { user,  } = useContext(AuthContext);
   const startIdx = page * STEPS_PER_PAGE;
   const currentFields = fields.slice(startIdx, startIdx + STEPS_PER_PAGE);
   const currentFieldNames = currentFields.map((f) => f.name);

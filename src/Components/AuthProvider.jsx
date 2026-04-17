@@ -1,13 +1,20 @@
+ 
+
+
 import { createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from "firebase/auth";
-import { createContext, useEffect, useState } from "react";
+import {  useEffect, useState } from "react";
 import { auth } from "../Firebase/FirebaseInt";
-
-
-export const authContext=createContext(null)
+import useAxiosSecure from "../api/axiosInstance";
+ 
+import { AuthContext } from "../context/AuthContext";
+ 
 
 const AuthProvider = ({children}) => {
+    const axiosSecure = useAxiosSecure();
     const provider=new GoogleAuthProvider()
     const [user,setUser]=useState(null)
+    const [role, setRole] = useState(null);
+const [roleLoading, setRoleLoading] = useState(true);
     const [loading,setLoading]=useState(true)
 
     const createUser=(email,password)=>{
@@ -48,32 +55,26 @@ const AuthProvider = ({children}) => {
         }
     } ,[])
 
-    // useEffect(() => {
-    //     const unsubscribe = onAuthStateChanged(auth, currentUser => {
-    //         setUser(currentUser)
-    //         console.log('state captured', currentUser?.email);
-    //         if (currentUser?.email) {
-    //             const user = { email: currentUser.email };
-    //             axios.post('https://mileston-11-server-side.vercel.app/jwt', user, { withCredentials: true })
-    //                 .then(res => {
-    //                     console.log('login token', res.data);
-    //                     setLoading(false);
-    //                 })
-    //         }
-    //         else {
-    //             axios.post('https://mileston-11-server-side.vercel.app/logout', {}, {
-    //                 withCredentials: true
-    //             })
-    //             .then(res => {
-    //                 console.log('logout', res.data);
-    //                 setLoading(false);
-    //             })
-    //         }
-    //     })
-    //     return () => {
-    //         unsubscribe();
-    //     }
-    // }, [])
+    useEffect(() => {
+  if (!user) {
+    setRole(null);
+    setRoleLoading(false);
+    return;
+  }
+
+  setRoleLoading(true);
+
+  axiosSecure
+    .get(`/users/${user.email}`)
+    .then((res) => {
+      if (res.data.success) {
+        setRole(res.data.user.role);
+      }
+    })
+    .catch((err) => console.log(err))
+    .finally(() => setRoleLoading(false));
+
+}, [user, axiosSecure]);
 
     const authMember={
         loading,
@@ -83,13 +84,19 @@ const AuthProvider = ({children}) => {
         singInWithGoogle,
         manageProfile,
         user,
+   setRole,
+         role,          // ✅ added
+       roleLoading,   // ✅ added
     }
 
     return (
-        <authContext.Provider value={authMember}>
+        <AuthContext.Provider value={authMember}>
             {children}
-        </authContext.Provider>
+        </AuthContext.Provider>
+        
     );
 };
 
 export default AuthProvider;
+
+ 
